@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'astro_consult_service.dart';
 import 'billing_service.dart';
 
 /// RevenueCat iskeleti — API key .env / --dart-define ile verilir.
@@ -34,34 +35,60 @@ class RevenueCatService {
 
   static Future<void> _loadPrices() async {
     if (!_inited) return;
+    final byId = <String, String>{};
+
+    void addPackage(Package pkg) {
+      final id = pkg.storeProduct.identifier;
+      final price = pkg.storeProduct.priceString;
+      if (price.isEmpty) return;
+      byId[id] = price;
+      byId.putIfAbsent(_baseId(id), () => price);
+    }
+
     try {
       final offerings = await Purchases.getOfferings();
+      // Önce güncel offering, sonra kalan tüm offering'ler. `current` boşsa
+      // (ya da current hiç tanımlı değilse) diğer paketler yine okunmalı.
       final current = offerings.current;
-      if (current == null) return;
-      final byId = <String, String>{};
-      for (final pkg in current.availablePackages) {
-        final id = pkg.storeProduct.identifier;
-        byId[id] = pkg.storeProduct.priceString;
-        byId.putIfAbsent(_baseId(id), () => pkg.storeProduct.priceString);
-      }
-      // Alt ürünlere de bak (offering yoksa bile paket listesinden)
-      if (byId.isEmpty) {
-        for (final off in offerings.all.values) {
-          for (final pkg in off.availablePackages) {
-            final id = pkg.storeProduct.identifier;
-            byId[id] = pkg.storeProduct.priceString;
-            byId.putIfAbsent(_baseId(id), () => pkg.storeProduct.priceString);
-          }
+      if (current != null) {
+        for (final pkg in current.availablePackages) {
+          addPackage(pkg);
         }
       }
-      _prices = byId;
+      for (final off in offerings.all.values) {
+        for (final pkg in off.availablePackages) {
+          addPackage(pkg);
+        }
+      }
     } catch (e) {
       if (kDebugMode) print('[RC] price fetch err $e');
     }
+
+    // Tek seferlik ürünler (consumable) offering'e bağlı olmayabilir. Bu
+    // durumda fiyatı doğrudan mağazadan çek; aksi hâlde ekranda yanlış
+    // (offering'deki başka bir ürünün) fiyatı görünür.
+    final missing = <String>{
+      AstroConsultService.singleQuestionProductId,
+    }.where((id) => !byId.containsKey(id)).toList();
+    if (missing.isNotEmpty) {
+      try {
+        final products = await Purchases.getProducts(missing);
+        for (final p in products) {
+          if (p.priceString.isEmpty) continue;
+          byId[p.identifier] = p.priceString;
+          byId.putIfAbsent(_baseId(p.identifier), () => p.priceString);
+        }
+      } catch (e) {
+        if (kDebugMode) print('[RC] direct price fetch err $e');
+      }
+    }
+
+    _prices = byId;
   }
 
   static String priceFor(String productId, {String fallback = ''}) {
-    return _prices[productId] ?? fallback;
+    final price = _prices[productId];
+    return (price == null || price.isEmpty) ? fallback : price;
   }
 
   static Future<void> init() async {
