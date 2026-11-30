@@ -631,15 +631,15 @@ class ConsultHomeScreen extends StatelessWidget {
           children: [
             _link(
               _t(context, 'Gizlilik', 'Privacy', 'Privacidad'),
-              'https://holavon.com/gizlilik',
+              'https://holavon.com/privacy',
             ),
             _link(
               _t(context, 'Kullanım şartları', 'Terms', 'Términos'),
-              'https://holavon.com/sartlar',
+              'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
             ),
             _link(
               _t(context, 'Destek', 'Support', 'Soporte'),
-              'https://holavon.com/destek',
+              'https://holavon.com/support',
             ),
           ],
         ),

@@ -181,20 +181,22 @@ class _ConsultAccountScreenState extends State<ConsultAccountScreen> {
               'Privacy policy',
               'Privacidad',
             ),
-            subtitle: 'holavon.com/gizlilik',
-            onTap: () => _open('https://holavon.com/gizlilik'),
+            subtitle: 'holavon.com/privacy',
+            onTap: () => _open('https://holavon.com/privacy'),
           ),
           _row(
             icon: Icons.description_outlined,
             title: _t(context, 'Kullanım şartları', 'Terms of use', 'Términos'),
-            subtitle: 'holavon.com/sartlar',
-            onTap: () => _open('https://holavon.com/sartlar'),
+            subtitle: 'apple.com/legal/internet-services/itunes/dev/stdeula',
+            onTap: () => _open(
+              'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
+            ),
           ),
           _row(
             icon: Icons.support_agent,
             title: _t(context, 'Destek', 'Support', 'Soporte'),
-            subtitle: 'destek@holavon.com',
-            onTap: () => _open('mailto:destek@holavon.com'),
+            subtitle: 'holavon.com/support',
+            onTap: () => _open('https://holavon.com/support'),
           ),
           Divider(color: FastTheme.border, height: 24),
           _row(
