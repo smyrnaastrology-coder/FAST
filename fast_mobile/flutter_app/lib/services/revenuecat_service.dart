@@ -64,19 +64,19 @@ class RevenueCatService {
       if (kDebugMode) print('[RC] price fetch err $e');
     }
 
-    // Tek seferlik ürünler (consumable) offering'e bağlı olmayabilir. Bu
-    // durumda fiyatı doğrudan mağazadan çek; aksi hâlde ekranda yanlış
-    // (offering'deki başka bir ürünün) fiyatı görünür.
-    final missing = <String>{
+    // Tek seferlik ürünler (consumable) offering'e bağlı olmayabilir. Offering
+    // fiyatı da önbellekten (farklı mağaza bölgesinden) gelebilir; bu yüzden
+    // bu ürünün fiyatını her zaman mağazadan taze çekip üzerine yazıyoruz.
+    final directIds = <String>{
       AstroConsultService.singleQuestionProductId,
-    }.where((id) => !byId.containsKey(id)).toList();
-    if (missing.isNotEmpty) {
+    }.toList();
+    if (directIds.isNotEmpty) {
       try {
-        final products = await Purchases.getProducts(missing);
+        final products = await Purchases.getProducts(directIds);
         for (final p in products) {
           if (p.priceString.isEmpty) continue;
           byId[p.identifier] = p.priceString;
-          byId.putIfAbsent(_baseId(p.identifier), () => p.priceString);
+          byId[_baseId(p.identifier)] = p.priceString;
         }
       } catch (e) {
         if (kDebugMode) print('[RC] direct price fetch err $e');

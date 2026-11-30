@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -954,11 +955,17 @@ class _AstroConsultScreenState extends State<AstroConsultScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _t(
-                        'Güvenli ödeme Google Play üzerinden alınır.',
-                        'Secure payment is processed by Google Play.',
-                        'El pago seguro se procesa en Google Play.',
-                      ),
+                      defaultTargetPlatform == TargetPlatform.iOS
+                          ? _t(
+                              'Güvenli ödeme App Store üzerinden alınır.',
+                              'Secure payment is processed by the App Store.',
+                              'El pago seguro se procesa en el App Store.',
+                            )
+                          : _t(
+                              'Güvenli ödeme Google Play üzerinden alınır.',
+                              'Secure payment is processed by Google Play.',
+                              'El pago seguro se procesa en Google Play.',
+                            ),
                       style: TextStyle(
                         color: FastTheme.textMuted,
                         fontSize: 10,
